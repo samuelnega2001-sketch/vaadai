@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VaadAI
 
-## Getting Started
+מערכת SaaS לניהול ועדי בתים בישראל: גבייה אוטומטית בוואטסאפ, שקיפות קופה ואבטחה ברמת בנק.
+עקרונות הארכיטקטורה והאבטחה המחייבים נמצאים ב-[CLAUDE.md](./CLAUDE.md).
 
-First, run the development server:
+## סטאק
+Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Shadcn/UI · Supabase (Postgres, Auth, Storage) · Zod
 
+## הפעלה מקומית
 ```bash
+cp .env.example .env.local   # למלא URL ו-anon key של פרויקט Supabase
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## מסד נתונים
+המיגרציה `supabase/migrations/20261209000001_secure_schema.sql` כוללת:
+- 8 טבלאות עם RLS על כולן והפרדה מלאה בין בניינים.
+- דייר: קריאה בלבד (ורק את החיובים והדירה של עצמו). ועד (admin/treasurer): כתיבה.
+- Triggers אטומיים ל-`buildings.current_balance` ותיעוד בלתי ניתן למחיקה ב-`audit_logs`.
+- באקט `receipts` פרטי, גישה דרך Signed URLs בלבד. נתיב קובץ: `{building_id}/{record_id}/{file}`.
+- RPC: `create_building(...)` לפתיחת בניין (היוצר הופך ל-admin), `set_whatsapp_consent(apartment_id, opt_in)`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+החלה על פרויקט: `supabase link --project-ref <ref> && supabase db push`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## בדיקות אבטחה
+73 בדיקות בידוד, הרשאות, יתרה ו-audit שרצות על Postgres רגיל:
+```bash
+PGHOST=localhost PGUSER=postgres ./supabase/tests/run.sh
+```
+`supabase/tests/00_supabase_stub.sql` מדמה את סכמות `auth` ו-`storage` ואינו מוחל על פרויקט אמיתי.
