@@ -30,7 +30,7 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
           <Link href="/dashboard" className="flex items-center gap-2 font-bold">
             <Building2 className="text-primary size-5" aria-hidden />
-            VaadAI
+            הועדשלי
           </Link>
           {memberships.length > 1 ? (
             <form action={switchBuilding} className="min-w-0">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "תנאי שימוש | VaadAI" };
+export const metadata: Metadata = { title: "תנאי שימוש | הועדשלי" };
 
 export default function TermsPage() {
   return (
@@ -8,7 +8,7 @@ export default function TermsPage() {
       <h1>תנאי שימוש</h1>
       <p className="text-muted-foreground text-sm">עדכון אחרון: דצמבר 2026</p>
       <p>
-        ברוכים הבאים ל-VaadAI (&quot;השירות&quot;), מערכת לניהול ועדי בתים. השימוש בשירות כפוף לתנאים אלה. אם אינכם
+        ברוכים הבאים להועדשלי (&quot;השירות&quot;), מערכת לניהול ועדי בתים. השימוש בשירות כפוף לתנאים אלה. אם אינכם
         מסכימים להם, אל תשתמשו בשירות.
       </p>
 

@@ -11,7 +11,7 @@ import { requireMembership } from "@/lib/session";
 import { setPaymentStatus } from "./actions";
 import { GenerateBillingForm } from "./generate-billing-form";
 
-export const metadata: Metadata = { title: "תשלומים | VaadAI" };
+export const metadata: Metadata = { title: "תשלומים | הועדשלי" };
 
 type Row = PaymentRequest & { apartment: { apartment_number: string; resident_name: string | null } | null };
 
