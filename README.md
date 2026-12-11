@@ -1,4 +1,4 @@
-# VaadAI
+# הועדשלי (VaadAI)
 
 מערכת SaaS לניהול ועדי בתים בישראל: גבייה אוטומטית בוואטסאפ, שקיפות קופה ואבטחה ברמת בנק.
 עקרונות הארכיטקטורה והאבטחה המחייבים נמצאים ב-[CLAUDE.md](./CLAUDE.md).
@@ -12,13 +12,13 @@ cp .env.example .env.local   # כתובת ומפתח ציבורי של פרוי�
 npm install
 npm run dev                  # http://localhost:3000
 ```
-כניסה במייל (Magic Link). ב-Supabase: Authentication > URL Configuration, ה-Site URL צריך להיות `http://localhost:3000`
+כניסה עם קוד חד-פעמי במייל. בתבניות "Confirm signup" ו-"Magic Link" ב-Supabase (Authentication > Emails) יש להציג את `{{ .Token }}`. ב-Supabase: Authentication > URL Configuration, ה-Site URL צריך להיות `http://localhost:3000`
 (ברירת המחדל), ולפריסה יש להוסיף את כתובת האתר ל-Redirect URLs.
 
 ## מסכים
 | נתיב | מה יש בו |
 |---|---|
-| `/login` | כניסה במייל ללא סיסמה, אישור תנאי שימוש ופרטיות (נשמר `privacy_consent_at`) |
+| `/login` | כניסה עם קוד במייל (הדבקה ונכנסים אוטומטית), אישור תנאי שימוש ופרטיות (נשמר `privacy_consent_at`) |
 | `/onboarding` | הקמת בניין (היוצר הופך ליו״ר), הצטרפות דייר עם קוד הזמנה, ייבוא רשימת דיירים מטקסט חופשי עם AI |
 | `/dashboard` | יתרת קופה, הוצאות עם קבלות (Signed URLs), הוספת הוצאה עם פענוח קבלה ב-AI, הסכמה לוואטסאפ, ניהול דירות וקודי הזמנה |
 | `/payments` | חיובים (דייר: שלו בלבד), קישור לתשלום מאובטח, הפקת חיובים חודשית, סימון תשלום ידני |

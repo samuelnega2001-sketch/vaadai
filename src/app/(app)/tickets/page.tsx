@@ -11,7 +11,7 @@ import { requireMembership } from "@/lib/session";
 import { setTicketStatus } from "./actions";
 import { NewTicketForm } from "./new-ticket-form";
 
-export const metadata: Metadata = { title: "תקלות | VaadAI" };
+export const metadata: Metadata = { title: "תקלות | הועדשלי" };
 
 const urgencyVariant = { low: "secondary", medium: "outline", high: "warning", critical: "danger" } as const;
 const nextStatus: Record<string, { value: string; label: string } | undefined> = {

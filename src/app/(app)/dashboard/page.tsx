@@ -14,7 +14,7 @@ import { setWhatsAppConsent } from "./actions";
 import { AddApartmentForm } from "./add-apartment-form";
 import { AddExpenseForm } from "./add-expense-form";
 
-export const metadata: Metadata = { title: "קופה ושקיפות | VaadAI" };
+export const metadata: Metadata = { title: "קופה ושקיפות | הועדשלי" };
 
 export default async function DashboardPage() {
   const s = await requireMembership();

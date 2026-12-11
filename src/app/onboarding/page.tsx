@@ -7,7 +7,7 @@ import { getSession } from "@/lib/session";
 import { CreateBuildingForm, JoinForm } from "./forms";
 import { ResidentsImport } from "./residents-import";
 
-export const metadata: Metadata = { title: "הקמת בניין | VaadAI" };
+export const metadata: Metadata = { title: "הקמת בניין | הועדשלי" };
 
 export default async function OnboardingPage({
   searchParams,
@@ -24,7 +24,7 @@ export default async function OnboardingPage({
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <header className="text-center">
           <h1 className="text-3xl font-bold">
-            {step === "residents" ? "הוספת הדיירים" : "ברוכים הבאים ל-VaadAI"}
+            {step === "residents" ? "הוספת הדיירים" : "ברוכים הבאים להועדשלי"}
           </h1>
           <p className="text-muted-foreground mt-2">
             {step === "residents"

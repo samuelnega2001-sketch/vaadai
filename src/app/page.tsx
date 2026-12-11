@@ -19,7 +19,7 @@ export default function Home() {
         <div className="bg-primary text-primary-foreground flex size-14 items-center justify-center rounded-2xl">
           <Building2 className="size-7" aria-hidden />
         </div>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">VaadAI</h1>
+        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">הועדשלי</h1>
         <p className="text-muted-foreground max-w-xl text-lg">
           ניהול ועד בית חכם: גבייה אוטומטית, שקיפות מלאה בקופה וטיפול בתקלות. בעברית, מהנייד.
         </p>

@@ -9,7 +9,7 @@ const assistant = Assistant({
 });
 
 export const metadata: Metadata = {
-  title: "VaadAI | ניהול ועד בית חכם",
+  title: "הועדשלי | ניהול ועד בית חכם",
   description: "ניהול ועד בית, גבייה אוטומטית בוואטסאפ ושקיפות מלאה בקופה",
 };
 

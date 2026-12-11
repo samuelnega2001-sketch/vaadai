@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "מדיניות פרטיות | VaadAI" };
+export const metadata: Metadata = { title: "מדיניות פרטיות | הועדשלי" };
 
 export default function PrivacyPage() {
   return (
