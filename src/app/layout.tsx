@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Assistant } from "next/font/google";
 import "./globals.css";
 
+import { AuthLinkHandler } from "@/components/auth/auth-link-handler";
+
 const assistant = Assistant({
   subsets: ["hebrew", "latin"],
   variable: "--font-assistant",
@@ -25,7 +27,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="he" dir="rtl" className={assistant.variable}>
-      <body>{children}</body>
+      <body>
+        <AuthLinkHandler />
+        {children}
+      </body>
     </html>
   );
 }

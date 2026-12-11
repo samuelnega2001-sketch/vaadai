@@ -34,7 +34,9 @@ export function LoginForm() {
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    params.get("error") ? "הקישור לא תקין או שפג תוקפו. שלחו מייל חדש." : null,
+  );
   const [info, setInfo] = useState<string | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const verifying = useRef(false);
@@ -56,6 +58,7 @@ export function LoginForm() {
       email,
       options: {
         shouldCreateUser: true,
+        emailRedirectTo: `${window.location.origin}/login`,
         data: fullName.trim() ? { full_name: fullName.trim().slice(0, 120) } : undefined,
       },
     });
@@ -75,6 +78,7 @@ export function LoginForm() {
     setError(null);
     if (!emailSchema.safeParse(email).success) return setError("כתובת אימייל לא תקינה.");
     if (!accepted) return setError("יש לאשר את תנאי השימוש ומדיניות הפרטיות.");
+    sessionStorage.setItem("vaad_next", next);
     if (await requestCode()) setStep("code");
   }
 
@@ -122,8 +126,8 @@ export function LoginForm() {
         <CardTitle className="text-2xl">כניסה להועדשלי</CardTitle>
         <CardDescription>
           {step === "email"
-            ? "נשלח אליך קוד כניסה במייל. אין צורך בסיסמה."
-            : `שלחנו קוד בן ${CODE_LENGTH} ספרות ל-${email}`}
+            ? "נשלח אליך מייל כניסה. אין צורך בסיסמה."
+            : `שלחנו מייל ל-${email}. לחצו על הקישור שבו, או הדביקו כאן את הקוד אם יש.`}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -184,7 +188,7 @@ export function LoginForm() {
             </label>
             <Button type="submit" size="lg" disabled={busy}>
               {busy ? <Loader2 className="animate-spin" /> : <Mail />}
-              שלחו לי קוד כניסה
+              שלחו לי מייל כניסה
             </Button>
           </form>
         ) : (
@@ -197,7 +201,7 @@ export function LoginForm() {
             noValidate
           >
             <div className="flex flex-col gap-2">
-              <Label htmlFor="code">הדביקו או הקלידו את הקוד מהמייל</Label>
+              <Label htmlFor="code">קוד מהמייל (אם קיבלתם קוד)</Label>
               <Input
                 ref={codeRef}
                 id="code"
@@ -236,10 +240,10 @@ export function LoginForm() {
                 disabled={busy || cooldown > 0}
                 onClick={async () => {
                   setError(null);
-                  if (await requestCode()) setInfo("נשלח קוד חדש.");
+                  if (await requestCode()) setInfo("נשלח מייל חדש.");
                 }}
               >
-                {cooldown > 0 ? `שליחה חוזרת בעוד ${cooldown} שניות` : "שליחת קוד חדש"}
+                {cooldown > 0 ? `שליחה חוזרת בעוד ${cooldown} שניות` : "שליחה חוזרת"}
               </Button>
             </div>
           </form>
