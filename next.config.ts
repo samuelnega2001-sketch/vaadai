@@ -51,6 +51,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Dev only: extra hosts (e.g. the Mac's LAN IP, for testing on a phone),
+  // comma-separated in DEV_ALLOWED_ORIGINS.
+  allowedDevOrigins: (process.env.DEV_ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
   experimental: {
     // Receipt uploads (images / PDF up to 10MB) go through Server Actions.
     serverActions: { bodySizeLimit: "11mb" },
