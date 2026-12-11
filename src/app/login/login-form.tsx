@@ -37,7 +37,9 @@ function authErrorMessage(err: { message?: string; status?: number; code?: strin
   if (err.code === "email_not_confirmed" || msg.includes("not confirmed"))
     return "החשבון עדיין לא אושר. נסו שוב בעוד רגע.";
   if (err.code === "weak_password") return "הסיסמה חלשה מדי. בחרו סיסמה ארוכה יותר.";
-  if (err.status === 429) return "יותר מדי ניסיונות. נסו שוב בעוד דקה.";
+  if (err.code === "over_email_send_rate_limit")
+    return "הגענו למגבלת המיילים של השרת. נסו שוב מאוחר יותר.";
+  if (err.status === 429) return "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.";
   return "הפעולה נכשלה. נסו שוב.";
 }
 
