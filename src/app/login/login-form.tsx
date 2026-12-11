@@ -270,6 +270,11 @@ export function LoginForm() {
             </Button>
           )}
         </form>
+        {process.env.NODE_ENV !== "production" && (
+          <a href="/demo" className="text-primary mt-4 block text-center text-sm underline">
+            צפייה באפליקציה עם נתוני דוגמה, בלי כניסה
+          </a>
+        )}
       </CardContent>
     </Card>
   );

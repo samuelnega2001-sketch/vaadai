@@ -33,7 +33,10 @@ export async function updateSession(request: NextRequest) {
   // Do not add logic between client creation and getClaims(): it validates the JWT
   // signature and refreshes the session when needed.
   const { data } = await supabase.auth.getClaims();
-  const signedIn = Boolean(data?.claims?.sub);
+  // Demo mode (development only): sample data, no account needed.
+  const demo =
+    process.env.NODE_ENV !== "production" && request.cookies.get("vaad_demo")?.value === "1";
+  const signedIn = Boolean(data?.claims?.sub) || demo;
 
   const path = request.nextUrl.pathname;
   if (!signedIn && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
@@ -44,7 +47,7 @@ export async function updateSession(request: NextRequest) {
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
   }
-  if (signedIn && path === "/login") {
+  if (signedIn && !demo && path === "/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

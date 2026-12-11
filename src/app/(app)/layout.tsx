@@ -5,6 +5,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const s = await requireMembership();
   return (
     <div className="bg-muted/30 min-h-dvh">
+      {s.demo && (
+        <div className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
+          מצב תצוגה: אלה נתוני דוגמה, ושום דבר לא נשמר.{" "}
+          <a href="/onboarding?step=residents" className="underline">
+            מסך הוספת דיירים
+          </a>{" "}
+          ·{" "}
+          <a href="/demo/exit" className="underline">
+            יציאה ממצב תצוגה
+          </a>
+        </div>
+      )}
       <AppHeader
         memberships={s.memberships.map((m) => ({ id: m.building_id, name: m.building.name, role: m.role }))}
         currentBuildingId={s.current.building_id}

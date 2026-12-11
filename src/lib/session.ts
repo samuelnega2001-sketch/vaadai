@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import type { Apartment, Building, Profile } from "@/lib/database.types";
+import { DEMO_COOKIE, demoAllowed, demoSession } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 
 export const BUILDING_COOKIE = "vaad_building";
@@ -13,6 +14,15 @@ export type Membership = Apartment & { building: Building };
 
 /** Per-request auth + tenancy context. RLS remains the real enforcement layer. */
 export const getSession = cache(async () => {
+  if (demoAllowed() && (await cookies()).get(DEMO_COOKIE)?.value === "1") {
+    return demoSession() as unknown as RealSession;
+  }
+  return realSession();
+});
+
+type RealSession = Awaited<ReturnType<typeof realSession>>;
+
+async function realSession() {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
@@ -39,8 +49,9 @@ export const getSession = cache(async () => {
     memberships,
     current,
     isStaff: current ? current.role === "admin" || current.role === "treasurer" : false,
+    demo: false,
   };
-});
+}
 
 /** For app pages: requires sign-in and a building membership. */
 export async function requireMembership() {
