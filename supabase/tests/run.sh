@@ -9,5 +9,9 @@ psql -q -X -d "$DB" -v ON_ERROR_STOP=1 -f tests/00_supabase_stub.sql
 for f in migrations/*.sql; do
   psql -q -X -d "$DB" -v ON_ERROR_STOP=1 -f "$f"
 done
-psql -q -X -t -d "$DB" -v ON_ERROR_STOP=1 -o /dev/null -f tests/01_security_tests.sql 2>&1 \
-  | sed -E 's/^psql:[^ ]+ (NOTICE|ERROR): +//'
+# Test files share one session-independent DB; each prints PASS lines or fails.
+for f in tests/0[1-9]_*_tests.sql; do
+  psql -q -X -t -d "$DB" -v ON_ERROR_STOP=1 -o /dev/null -f "$f" 2>&1 \
+    | sed -E 's/^psql:[^ ]+ (NOTICE|ERROR): +//'
+  test "${PIPESTATUS[0]}" -eq 0
+done

@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:db": "./supabase/tests/run.sh",
+    "test:functions": "cd supabase/functions && deno task check && deno task test",
+    "test": "npm run typecheck && npm run lint && npm run test:functions && npm run test:db"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.3",

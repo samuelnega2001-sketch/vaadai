@@ -1,0 +1,12 @@
+# Minimal Supabase CLI config. Webhook / cron functions authenticate themselves
+# (HMAC signature, secret token, cron secret), so the gateway JWT check is off.
+project_id = "vaadai"
+
+[functions.whatsapp-webhook]
+verify_jwt = false
+
+[functions.payment-webhook]
+verify_jwt = false
+
+[functions.generate-monthly-billing]
+verify_jwt = false
