@@ -47,7 +47,11 @@ export function AuthLinkHandler() {
         .update({ privacy_consent_at: new Date().toISOString() })
         .eq("id", userId)
         .is("privacy_consent_at", null);
-      const next = safeNext(sessionStorage.getItem("vaad_next"));
+      // A recovery link always goes to the "choose a password" page.
+      const isRecovery = hash.get("type") === "recovery";
+      const next = isRecovery
+        ? "/reset-password"
+        : safeNext(query.get("next") ?? sessionStorage.getItem("vaad_next"));
       sessionStorage.removeItem("vaad_next");
       window.location.replace(next);
     })();

@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
+import { createEmailLinkClient } from "@/lib/supabase/email-link-client";
 
 const emailSchema = z.email();
 
@@ -95,7 +96,7 @@ export function LoginForm() {
       return finish(data.user.id);
     }
 
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await createEmailLinkClient().auth.signUp({
       email,
       password,
       options: {
@@ -107,27 +108,37 @@ export function LoginForm() {
       setBusy(false);
       return setError(authErrorMessage(error));
     }
-    if (data.session && data.user) return finish(data.user.id);
+    if (data.session && data.user) {
+      await supabase.auth.setSession(data.session);
+      return finish(data.user.id);
+    }
+    // Supabase hides existing accounts: no identities means the email is
+    // already registered. Send a "choose a password" email instead.
+    if (data.user && (data.user.identities ?? []).length === 0) {
+      setBusy(false);
+      return sendPasswordEmail(true);
+    }
     // Email confirmation is on: one confirmation email, then password-only sign-in.
-    sessionStorage.setItem("vaad_next", next);
     setBusy(false);
     setInfo(
-      `שלחנו מייל אישור ל-${email}. לחצו פעם אחת על הקישור שבו (באותו מחשב). מאז נכנסים רק עם אימייל וסיסמה. אם כבר נרשמתם בעבר, השתמשו ב"שכחתי סיסמה".`,
+      `שלחנו מייל אישור ל-${email}. לחצו פעם אחת על הקישור שבו במחשב הזה. מאז נכנסים רק עם אימייל וסיסמה.`,
     );
   }
 
-  async function forgotPassword() {
+  async function sendPasswordEmail(existingAccount = false) {
     setError(null);
     setInfo(null);
     if (!emailSchema.safeParse(email).success) return setError("כתבו קודם את האימייל שלכם.");
     setBusy(true);
-    sessionStorage.setItem("vaad_next", "/reset-password");
-    const { error } = await createClient().auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/login`,
+    const { error } = await createEmailLinkClient().auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/login?next=/reset-password`,
     });
     setBusy(false);
     if (error) return setError(authErrorMessage(error));
-    setInfo(`שלחנו מייל ל-${email}. לחצו על הקישור שבו (באותו מחשב) כדי לבחור סיסמה חדשה.`);
+    setMode("signin");
+    setInfo(
+      `${existingAccount ? "כבר יש לך חשבון עם האימייל הזה. " : ""}שלחנו מייל ל-${email}. לחצו על הקישור שבו במחשב הזה כדי לבחור סיסמה, ומאז נכנסים רק עם אימייל וסיסמה.`,
+    );
   }
 
   const isSignup = mode === "signup";
@@ -254,7 +265,7 @@ export function LoginForm() {
             {isSignup ? "יצירת חשבון" : "כניסה"}
           </Button>
           {!isSignup && (
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => void forgotPassword()}>
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => void sendPasswordEmail()}>
               שכחתי סיסמה / אין לי סיסמה עדיין
             </Button>
           )}
