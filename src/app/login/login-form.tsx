@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
+import { createOtpClient } from "@/lib/supabase/otp-client";
 
 const emailSchema = z.email();
 /** Supabase email OTP length is 6 by default (configurable up to 10). */
@@ -53,8 +54,7 @@ export function LoginForm() {
 
   async function requestCode(): Promise<boolean> {
     setBusy(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await createOtpClient().auth.signInWithOtp({
       email,
       options: {
         shouldCreateUser: true,
