@@ -148,7 +148,7 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
-        <div className="bg-primary text-primary-foreground mx-auto mb-2 flex size-12 items-center justify-center rounded-xl">
+        <div className="bg-brand shadow-glow mx-auto mb-2 flex size-14 items-center justify-center rounded-2xl">
           <Building2 className="size-6" aria-hidden />
         </div>
         <CardTitle className="text-2xl">{isSignup ? "הרשמה להועדשלי" : "כניסה להועדשלי"}</CardTitle>
@@ -157,7 +157,7 @@ export function LoginForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="bg-muted mb-4 grid grid-cols-2 gap-1 rounded-lg p-1" role="tablist">
+        <div className="bg-secondary mb-4 grid grid-cols-2 gap-1 rounded-2xl p-1" role="tablist">
           {(["signin", "signup"] as const).map((m) => (
             <button
               key={m}
@@ -169,8 +169,8 @@ export function LoginForm() {
                 setError(null);
                 setInfo(null);
               }}
-              className={`rounded-md py-2 text-sm font-medium transition ${
-                mode === m ? "bg-background shadow-sm" : "text-muted-foreground"
+              className={`min-h-11 rounded-xl text-sm font-semibold transition ${
+                mode === m ? "bg-card text-secondary-foreground shadow-soft" : "text-muted-foreground"
               }`}
             >
               {m === "signin" ? "כניסה" : "הרשמה"}
@@ -245,7 +245,7 @@ export function LoginForm() {
           <label className="flex items-start gap-2 text-sm leading-relaxed">
             <input
               type="checkbox"
-              className="mt-1 size-4 shrink-0"
+              className="accent-primary mt-0.5 size-5 shrink-0"
               checked={accepted}
               onChange={(e) => setAccepted(e.target.checked)}
               required

@@ -1,11 +1,12 @@
 "use client";
 
-import { Loader2, Receipt } from "lucide-react";
+import { CalendarPlus, Loader2, Receipt } from "lucide-react";
 import { useActionState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconChip } from "@/components/ui/icon-chip";
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/action";
 
@@ -16,7 +17,9 @@ export function GenerateBillingForm({ defaultMonth }: { defaultMonth: string }) 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>הפקת חיובים חודשיים</CardTitle>
+        <CardTitle className="flex items-center gap-3">
+          <IconChip icon={CalendarPlus} tone="teal" /> הפקת חיובים חודשיים
+        </CardTitle>
         <CardDescription>
           יוצר חיוב אחד לכל דירה לפי דמי הוועד. בטוח להריץ שוב: חיוב קיים לא ייווצר פעמיים. הגבייה האוטומטית רצה גם בתחילת כל חודש.
         </CardDescription>

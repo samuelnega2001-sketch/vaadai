@@ -30,46 +30,48 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 1rem;
+  /* Cool, light palette. Every text/background pair below meets WCAG AA (4.5:1+). */
+  --background: oklch(0.975 0.014 255);
+  --foreground: oklch(0.25 0.045 268);
+  --card: oklch(0.997 0.003 255);
+  --card-foreground: oklch(0.25 0.045 268);
+  --popover: oklch(0.997 0.003 255);
+  --popover-foreground: oklch(0.25 0.045 268);
+  --primary: oklch(0.5 0.21 275);
+  --primary-foreground: oklch(0.99 0.005 275);
+  --secondary: oklch(0.945 0.035 280);
+  --secondary-foreground: oklch(0.4 0.17 278);
+  --muted: oklch(0.955 0.016 258);
+  --muted-foreground: oklch(0.47 0.035 262);
+  --accent: oklch(0.945 0.04 195);
+  --accent-foreground: oklch(0.4 0.08 200);
+  --destructive: oklch(0.55 0.21 25);
+  --border: oklch(0.91 0.025 265);
+  --input: oklch(0.87 0.03 265);
+  --ring: oklch(0.6 0.2 275);
+  --brand-gradient: linear-gradient(135deg, oklch(0.5 0.21 272) 0%, oklch(0.52 0.22 300) 55%, oklch(0.55 0.21 340) 100%);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: oklch(0.2 0.03 268);
+  --foreground: oklch(0.97 0.01 268);
+  --card: oklch(0.25 0.035 268);
+  --card-foreground: oklch(0.97 0.01 268);
+  --popover: oklch(0.25 0.035 268);
+  --popover-foreground: oklch(0.97 0.01 268);
+  --primary: oklch(0.75 0.14 280);
+  --primary-foreground: oklch(0.2 0.03 268);
+  --secondary: oklch(0.32 0.06 278);
+  --secondary-foreground: oklch(0.95 0.02 278);
+  --muted: oklch(0.3 0.03 265);
+  --muted-foreground: oklch(0.75 0.03 265);
+  --accent: oklch(0.32 0.05 200);
+  --accent-foreground: oklch(0.95 0.03 200);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.7 0.14 280);
 }
 
 @layer base {
@@ -78,5 +80,44 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Soft colour wash behind everything, so screens never feel flat white. */
+    background-image:
+      radial-gradient(60rem 30rem at 100% -10%, oklch(0.9 0.07 290 / 55%), transparent 60%),
+      radial-gradient(50rem 28rem at -10% 10%, oklch(0.92 0.07 200 / 50%), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 110%, oklch(0.93 0.06 340 / 35%), transparent 60%);
+    background-attachment: fixed;
   }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility bg-brand {
+  background-image: var(--brand-gradient);
+  color: white;
+}
+
+@utility text-brand {
+  background-image: var(--brand-gradient);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility shadow-soft {
+  box-shadow:
+    0 1px 2px oklch(0.4 0.1 275 / 6%),
+    0 8px 24px -8px oklch(0.45 0.15 275 / 14%);
+}
+
+@utility shadow-glow {
+  box-shadow: 0 12px 32px -10px oklch(0.5 0.21 285 / 55%);
 }

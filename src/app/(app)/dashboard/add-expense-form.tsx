@@ -1,11 +1,12 @@
 "use client";
 
-import { Loader2, Plus, Sparkles } from "lucide-react";
+import { Loader2, Plus, ReceiptText, Sparkles } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconChip } from "@/components/ui/icon-chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
@@ -70,7 +71,9 @@ export function AddExpenseForm({ today }: { today: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>הוספת הוצאה</CardTitle>
+        <CardTitle className="flex items-center gap-3">
+          <IconChip icon={ReceiptText} tone="sky" /> הוספת הוצאה
+        </CardTitle>
         <CardDescription>צלמו את הקבלה, ה-AI ימלא את הפרטים. בדקו לפני שמירה.</CardDescription>
       </CardHeader>
       <CardContent>

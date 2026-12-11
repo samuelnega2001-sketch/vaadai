@@ -1,10 +1,11 @@
-import { FileText, MessageCircle, Receipt, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { Building2, FileText, MessageCircle, Receipt, TrendingDown, TrendingUp, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconChip } from "@/components/ui/icon-chip";
 import type { Apartment, Expense } from "@/lib/database.types";
 import { expenseCategories, formatDate, formatILS, roleLabel } from "@/lib/format";
 import { displayPhone } from "@/lib/phone";
@@ -57,35 +58,55 @@ export default async function DashboardPage() {
   return (
     <>
       <section className="grid gap-4 sm:grid-cols-3">
-        <Card className="sm:col-span-2">
-          <CardHeader>
-            <CardDescription>יתרת קופת הבניין</CardDescription>
-            <CardTitle className={`text-4xl ${balance < 0 ? "text-red-600" : ""}`}>{formatILS(balance)}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-muted-foreground flex flex-wrap gap-4 text-sm">
-            <span className="flex items-center gap-1">
-              <TrendingDown className="size-4" aria-hidden /> הוצאות החודש: {formatILS(monthExpenses)}
-            </span>
-            <span className="flex items-center gap-1">
-              <TrendingUp className="size-4" aria-hidden /> דמי ועד חודשיים: {formatILS(b.monthly_fee_default)}
-            </span>
-          </CardContent>
-        </Card>
+        <div className="bg-brand shadow-glow relative overflow-hidden rounded-3xl p-5 sm:col-span-2 sm:p-6">
+          <div aria-hidden className="absolute -top-16 -start-16 size-48 rounded-full bg-white/10" />
+          <div aria-hidden className="absolute -bottom-20 end-10 size-40 rounded-full bg-white/10" />
+          <div className="relative flex flex-col gap-4">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Wallet className="size-4" aria-hidden /> יתרת קופת הבניין
+            </div>
+            <div className="text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl">
+              {balance < 0 && <span className="sr-only">יתרה שלילית: </span>}
+              {formatILS(balance)}
+            </div>
+            {balance < 0 && (
+              <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-bold text-red-700">הקופה במינוס</span>
+            )}
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div className="rounded-2xl bg-white/15 p-3">
+                <div className="flex items-center gap-1 text-xs">
+                  <TrendingDown className="size-4" aria-hidden /> הוצאות החודש
+                </div>
+                <div className="mt-1 text-base font-bold tabular-nums">{formatILS(monthExpenses)}</div>
+              </div>
+              <div className="rounded-2xl bg-white/15 p-3">
+                <div className="flex items-center gap-1 text-xs">
+                  <TrendingUp className="size-4" aria-hidden /> דמי ועד חודשיים
+                </div>
+                <div className="mt-1 text-base font-bold tabular-nums">{formatILS(b.monthly_fee_default)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
         <Card>
-          <CardHeader>
-            <CardDescription>{b.address}, {b.city}</CardDescription>
-            <CardTitle>{b.name}</CardTitle>
+          <CardHeader className="flex items-center gap-3">
+            <IconChip icon={Building2} tone="sky" />
+            <div className="flex flex-col gap-1">
+              <CardTitle>{b.name}</CardTitle>
+              <CardDescription>{b.address}, {b.city}</CardDescription>
+            </div>
           </CardHeader>
-          <CardContent className="text-muted-foreground text-sm">
-            {b.total_apartments} דירות · התפקיד שלך: {roleLabel[s.current.role]}
+          <CardContent className="flex flex-wrap gap-2 text-sm">
+            <Badge variant="info">{b.total_apartments} דירות</Badge>
+            <Badge variant="secondary">התפקיד שלך: {roleLabel[s.current.role]}</Badge>
           </CardContent>
         </Card>
       </section>
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MessageCircle className="size-5" aria-hidden /> תזכורות בוואטסאפ
+          <CardTitle className="flex items-center gap-3">
+            <IconChip icon={MessageCircle} tone="teal" /> תזכורות בוואטסאפ
           </CardTitle>
           <CardDescription>
             נשלח לך תזכורות תשלום ועדכונים רק אם תאשר/י זאת במפורש. אפשר להסיר בכל רגע כאן או בהשבת &quot;הסר&quot; להודעה.
@@ -117,8 +138,8 @@ export default async function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Receipt className="size-5" aria-hidden /> הוצאות הבניין
+          <CardTitle className="flex items-center gap-3">
+            <IconChip icon={Receipt} tone="violet" /> הוצאות הבניין
           </CardTitle>
           <CardDescription>שקיפות מלאה: כל הוצאה עם קבלה, גלויה לכל הדיירים.</CardDescription>
         </CardHeader>
@@ -126,11 +147,11 @@ export default async function DashboardPage() {
           {expenses.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">עדיין לא נרשמו הוצאות.</p>
           ) : (
-            <ul className="divide-y">
+            <ul className="flex flex-col gap-2">
               {expenses.map((e) => (
-                <li key={e.id} className="flex items-center justify-between gap-3 py-3">
+                <li key={e.id} className="bg-muted/60 flex items-center justify-between gap-3 rounded-2xl p-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 font-medium">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
                       <span className="truncate">{e.vendor_name}</span>
                       <Badge variant="outline">{expenseCategories[e.category] ?? e.category}</Badge>
                       {e.is_ai_parsed && <Badge variant="secondary">פוענח ב-AI</Badge>}
@@ -146,12 +167,12 @@ export default async function DashboardPage() {
                         href={signed.get(e.receipt_image_url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary flex items-center gap-1 text-sm underline"
+                        className="text-primary flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4"
                       >
                         <FileText className="size-4" aria-hidden /> קבלה
                       </a>
                     )}
-                    <span className="font-semibold tabular-nums">{formatILS(e.amount)}</span>
+                    <span className="text-base font-bold tabular-nums">{formatILS(e.amount)}</span>
                   </div>
                 </li>
               ))}
@@ -163,8 +184,8 @@ export default async function DashboardPage() {
       {s.isStaff && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="size-5" aria-hidden /> דירות ודיירים
+            <CardTitle className="flex items-center gap-3">
+              <IconChip icon={Users} tone="pink" /> דירות ודיירים
             </CardTitle>
             <CardDescription>
               לכל דירה שעוד לא הצטרפה יש קוד הזמנה חד-פעמי. שלחו אותו לדייר, והוא יזין אותו בכניסה הראשונה.{" "}
@@ -174,7 +195,30 @@ export default async function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div className="overflow-x-auto">
+            <ul className="flex flex-col gap-2 sm:hidden">
+              {apartments.map((a) => (
+                <li key={a.id} className="bg-muted/60 flex items-center gap-3 rounded-2xl p-3">
+                  <span className="bg-secondary text-secondary-foreground flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-bold">
+                    {a.apartment_number}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-semibold">{a.resident_name ?? "ללא שם"}</div>
+                    <div className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
+                      <span dir="ltr">{displayPhone(a.resident_phone)}</span>
+                      <span>{roleLabel[a.role]}</span>
+                    </div>
+                  </div>
+                  {a.resident_id ? (
+                    <Badge variant="success">מחובר</Badge>
+                  ) : (
+                    <code className="bg-card rounded-lg border px-2 py-1 text-xs" dir="ltr" aria-label="קוד הזמנה">
+                      {a.invite_code}
+                    </code>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
                 <thead className="text-muted-foreground text-start">
                   <tr className="border-b">

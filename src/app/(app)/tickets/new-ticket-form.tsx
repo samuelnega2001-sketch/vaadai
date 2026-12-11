@@ -1,11 +1,12 @@
 "use client";
 
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Megaphone, Plus } from "lucide-react";
 import { useActionState, useRef } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconChip } from "@/components/ui/icon-chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
@@ -24,7 +25,9 @@ export function NewTicketForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>דיווח על תקלה</CardTitle>
+        <CardTitle className="flex items-center gap-3">
+          <IconChip icon={Megaphone} tone="pink" /> דיווח על תקלה
+        </CardTitle>
         <CardDescription>ה-AI מסווג את התקלה ומעריך דחיפות, והוועד מקבל אותה מיד.</CardDescription>
       </CardHeader>
       <CardContent>

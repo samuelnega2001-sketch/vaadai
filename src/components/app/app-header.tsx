@@ -26,10 +26,12 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
 
   return (
     <>
-      <header className="bg-background/95 sticky top-0 z-20 border-b backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-          <Link href="/dashboard" className="flex items-center gap-2 font-bold">
-            <Building2 className="text-primary size-5" aria-hidden />
+      <header className="bg-background/75 sticky top-0 z-20 border-b border-white/70 backdrop-blur-lg">
+        <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
+          <Link href="/dashboard" className="flex items-center gap-2 text-lg font-extrabold">
+            <span className="bg-brand shadow-glow flex size-9 items-center justify-center rounded-xl">
+              <Building2 className="size-5" aria-hidden />
+            </span>
             הועדשלי
           </Link>
           {memberships.length > 1 ? (
@@ -39,7 +41,7 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
                 aria-label="בחירת בניין"
                 defaultValue={currentBuildingId}
                 onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                className="max-w-44 truncate rounded-md border bg-transparent px-2 py-1 text-sm"
+                className="bg-card h-10 max-w-44 truncate rounded-xl border px-2 text-sm"
               >
                 {memberships.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -49,16 +51,19 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
               </select>
             </form>
           ) : (
-            <span className="text-muted-foreground truncate text-sm">{current?.name}</span>
+            <span className="bg-secondary text-secondary-foreground truncate rounded-full px-3 py-1 text-sm font-medium">{current?.name}</span>
           )}
           <nav className="ms-4 hidden gap-1 md:flex" aria-label="ניווט ראשי">
             {nav.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
+                aria-current={pathname.startsWith(href) ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm",
-                  pathname.startsWith(href) ? "bg-secondary font-medium" : "hover:bg-accent",
+                  "flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-medium transition-colors",
+                  pathname.startsWith(href)
+                    ? "bg-primary text-primary-foreground shadow-glow"
+                    : "text-muted-foreground hover:bg-secondary hover:text-secondary-foreground",
                 )}
               >
                 <Icon className="size-4" aria-hidden />
@@ -73,7 +78,7 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
             <form action="/auth/signout" method="post">
               <button
                 type="submit"
-                className="hover:bg-accent flex items-center gap-1 rounded-md px-2 py-1.5 text-sm"
+                className="text-muted-foreground hover:bg-secondary hover:text-secondary-foreground flex size-11 items-center justify-center gap-1 rounded-xl text-sm sm:w-auto sm:px-3"
                 aria-label="יציאה"
               >
                 <LogOut className="size-4" aria-hidden />
@@ -85,16 +90,20 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
       </header>
       {/* Mobile bottom navigation */}
       <nav
-        className="bg-background fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t md:hidden"
+        className="fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 gap-1 rounded-3xl border border-white/80 bg-card/90 p-1.5 shadow-soft backdrop-blur-lg md:hidden"
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
         aria-label="ניווט ראשי"
       >
         {nav.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
+            aria-current={pathname.startsWith(href) ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center gap-0.5 py-2 text-xs",
-              pathname.startsWith(href) ? "text-primary font-semibold" : "text-muted-foreground",
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium transition-colors",
+              pathname.startsWith(href)
+                ? "bg-brand shadow-glow font-bold"
+                : "text-muted-foreground hover:bg-secondary hover:text-secondary-foreground",
             )}
           >
             <Icon className="size-5" aria-hidden />
