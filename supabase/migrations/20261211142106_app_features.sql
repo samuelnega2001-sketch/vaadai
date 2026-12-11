@@ -65,8 +65,7 @@ begin
 end;
 $$;
 
-drop trigger if exists apartments_invite on public.apartments;
-create trigger apartments_invite
+create or replace trigger apartments_invite
   before insert or update of resident_id, invite_code on public.apartments
   for each row execute function private.apartments_invite_trg();
 
