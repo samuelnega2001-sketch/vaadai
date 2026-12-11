@@ -99,6 +99,7 @@ export function LoginForm() {
       email,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/login`,
         data: fullName.trim() ? { full_name: fullName.trim().slice(0, 120) } : undefined,
       },
     });
@@ -107,9 +108,26 @@ export function LoginForm() {
       return setError(authErrorMessage(error));
     }
     if (data.session && data.user) return finish(data.user.id);
-    // No session: the email is already registered, or confirmation is still required.
+    // Email confirmation is on: one confirmation email, then password-only sign-in.
+    sessionStorage.setItem("vaad_next", next);
     setBusy(false);
-    setError("לא הצלחנו לפתוח חשבון עם האימייל הזה. אם כבר נרשמתם בעבר, עברו ל\"כניסה\".");
+    setInfo(
+      `שלחנו מייל אישור ל-${email}. לחצו פעם אחת על הקישור שבו (באותו מחשב). מאז נכנסים רק עם אימייל וסיסמה. אם כבר נרשמתם בעבר, השתמשו ב"שכחתי סיסמה".`,
+    );
+  }
+
+  async function forgotPassword() {
+    setError(null);
+    setInfo(null);
+    if (!emailSchema.safeParse(email).success) return setError("כתבו קודם את האימייל שלכם.");
+    setBusy(true);
+    sessionStorage.setItem("vaad_next", "/reset-password");
+    const { error } = await createClient().auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/login`,
+    });
+    setBusy(false);
+    if (error) return setError(authErrorMessage(error));
+    setInfo(`שלחנו מייל ל-${email}. לחצו על הקישור שבו (באותו מחשב) כדי לבחור סיסמה חדשה.`);
   }
 
   const isSignup = mode === "signup";
@@ -235,6 +253,11 @@ export function LoginForm() {
             {busy ? <Loader2 className="animate-spin" /> : isSignup ? <UserPlus /> : <LogIn />}
             {isSignup ? "יצירת חשבון" : "כניסה"}
           </Button>
+          {!isSignup && (
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => void forgotPassword()}>
+              שכחתי סיסמה / אין לי סיסמה עדיין
+            </Button>
+          )}
         </form>
       </CardContent>
     </Card>

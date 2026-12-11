@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { publicEnv } from "@/lib/env";
 
-const PROTECTED = ["/dashboard", "/payments", "/tickets", "/onboarding"];
+const PROTECTED = ["/dashboard", "/payments", "/tickets", "/onboarding", "/reset-password"];
 
 /** Refreshes the Supabase auth session on every matched request and guards app routes. */
 export async function updateSession(request: NextRequest) {
