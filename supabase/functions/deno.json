@@ -1,0 +1,7 @@
+{
+  "compilerOptions": { "strict": true },
+  "tasks": {
+    "check": "deno check whatsapp-webhook/index.ts payment-webhook/index.ts generate-monthly-billing/index.ts",
+    "test": "deno test --allow-env tests/"
+  }
+}

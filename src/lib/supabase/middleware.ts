@@ -3,7 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { publicEnv } from "@/lib/env";
 
-/** Refreshes the Supabase auth session on every matched request. */
+const PROTECTED = ["/dashboard", "/payments", "/tickets", "/onboarding"];
+
+/** Refreshes the Supabase auth session on every matched request and guards app routes. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -30,7 +32,26 @@ export async function updateSession(request: NextRequest) {
 
   // Do not add logic between client creation and getClaims(): it validates the JWT
   // signature and refreshes the session when needed.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims?.sub);
+
+  const path = request.nextUrl.pathname;
+  if (!signedIn && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(path)}`;
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
+  if (signedIn && path === "/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "";
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
 
   return response;
 }
