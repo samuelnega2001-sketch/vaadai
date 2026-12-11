@@ -1,9 +1,9 @@
 "use client";
 
-import { Building2, Loader2, Mail } from "lucide-react";
+import { Building2, Eye, EyeOff, Loader2, LogIn, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 
 import { Alert } from "@/components/ui/alert";
@@ -12,15 +12,32 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
-import { createOtpClient } from "@/lib/supabase/otp-client";
 
 const emailSchema = z.email();
-/** Supabase email OTP length is 6 by default (configurable up to 10). */
-const CODE_LENGTH = 6;
-const RESEND_SECONDS = 60;
+
+/** At least 8 chars, with a letter and a digit. */
+const passwordSchema = z
+  .string()
+  .min(8, "הסיסמה צריכה להכיל לפחות 8 תווים.")
+  .max(72, "הסיסמה ארוכה מדי.")
+  .regex(/[A-Za-z֐-׿]/, "הסיסמה צריכה להכיל לפחות אות אחת.")
+  .regex(/[0-9]/, "הסיסמה צריכה להכיל לפחות ספרה אחת.");
 
 function safeNext(next: string | null): string {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+}
+
+function authErrorMessage(err: { message?: string; status?: number; code?: string }): string {
+  const msg = (err.message ?? "").toLowerCase();
+  if (err.code === "invalid_credentials" || msg.includes("invalid login"))
+    return "האימייל או הסיסמה שגויים.";
+  if (err.code === "user_already_exists" || msg.includes("already registered"))
+    return "כבר קיים חשבון עם האימייל הזה. עברו ל\"כניסה\".";
+  if (err.code === "email_not_confirmed" || msg.includes("not confirmed"))
+    return "החשבון עדיין לא אושר. נסו שוב בעוד רגע.";
+  if (err.code === "weak_password") return "הסיסמה חלשה מדי. בחרו סיסמה ארוכה יותר.";
+  if (err.status === 429) return "יותר מדי ניסיונות. נסו שוב בעוד דקה.";
+  return "הפעולה נכשלה. נסו שוב.";
 }
 
 export function LoginForm() {
@@ -28,94 +45,74 @@ export function LoginForm() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
 
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [code, setCode] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(
-    params.get("error") ? "הקישור לא תקין או שפג תוקפו. שלחו מייל חדש." : null,
+    params.get("error") ? "הכניסה נכשלה. נסו שוב." : null,
   );
   const [info, setInfo] = useState<string | null>(null);
-  const codeRef = useRef<HTMLInputElement>(null);
-  const verifying = useRef(false);
 
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
-
-  useEffect(() => {
-    if (step === "code") codeRef.current?.focus();
-  }, [step]);
-
-  async function requestCode(): Promise<boolean> {
-    setBusy(true);
-    const { error } = await createOtpClient().auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: `${window.location.origin}/login`,
-        data: fullName.trim() ? { full_name: fullName.trim().slice(0, 120) } : undefined,
-      },
-    });
-    setBusy(false);
-    if (error) {
-      setError(
-        error.status === 429 ? "נשלחו יותר מדי בקשות. נסו שוב בעוד דקה." : "שליחת הקוד נכשלה. נסו שוב.",
-      );
-      return false;
-    }
-    setCooldown(RESEND_SECONDS);
-    return true;
-  }
-
-  async function sendCode(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    if (!emailSchema.safeParse(email).success) return setError("כתובת אימייל לא תקינה.");
-    if (!accepted) return setError("יש לאשר את תנאי השימוש ומדיניות הפרטיות.");
-    sessionStorage.setItem("vaad_next", next);
-    if (await requestCode()) setStep("code");
-  }
-
-  async function verify(token: string) {
-    if (verifying.current) return;
-    if (!/^[0-9]{6,10}$/.test(token)) return setError(`הקוד צריך להכיל ${CODE_LENGTH} ספרות.`);
-    verifying.current = true;
-    setError(null);
-    setBusy(true);
+  async function finish(userId: string) {
     const supabase = createClient();
-    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-    if (error || !data.user) {
-      verifying.current = false;
-      setBusy(false);
-      setCode("");
-      codeRef.current?.focus();
-      return setError("הקוד שגוי או שפג תוקפו. נסו שוב או בקשו קוד חדש.");
-    }
     // Record explicit privacy consent (Privacy Protection Law, Amendment 13).
     await supabase
       .from("profiles")
       .update({
         privacy_consent_at: new Date().toISOString(),
-        ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
+        ...(fullName.trim() ? { full_name: fullName.trim().slice(0, 120) } : {}),
       })
-      .eq("id", data.user.id);
+      .eq("id", userId);
     router.replace(next);
     router.refresh();
   }
 
-  function onCodeChange(value: string) {
-    const digits = value.replace(/\D/g, "").slice(0, 10);
-    setCode(digits);
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
     setError(null);
-    // Auto-submit as soon as the full code is typed or pasted.
-    if (digits.length === CODE_LENGTH) void verify(digits);
+    setInfo(null);
+    if (!emailSchema.safeParse(email).success) return setError("כתובת אימייל לא תקינה.");
+    if (mode === "signup") {
+      const pw = passwordSchema.safeParse(password);
+      if (!pw.success) return setError(pw.error.issues[0]?.message ?? "סיסמה לא תקינה.");
+    } else if (!password) {
+      return setError("נא להזין סיסמה.");
+    }
+    if (!accepted) return setError("יש לאשר את תנאי השימוש ומדיניות הפרטיות.");
+
+    setBusy(true);
+    const supabase = createClient();
+    if (mode === "signin") {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data.user) {
+        setBusy(false);
+        return setError(authErrorMessage(error ?? {}));
+      }
+      return finish(data.user.id);
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: fullName.trim() ? { full_name: fullName.trim().slice(0, 120) } : undefined,
+      },
+    });
+    if (error) {
+      setBusy(false);
+      return setError(authErrorMessage(error));
+    }
+    if (data.session && data.user) return finish(data.user.id);
+    // No session: the email is already registered, or confirmation is still required.
+    setBusy(false);
+    setError("לא הצלחנו לפתוח חשבון עם האימייל הזה. אם כבר נרשמתם בעבר, עברו ל\"כניסה\".");
   }
+
+  const isSignup = mode === "signup";
 
   return (
     <Card className="w-full max-w-md">
@@ -123,14 +120,33 @@ export function LoginForm() {
         <div className="bg-primary text-primary-foreground mx-auto mb-2 flex size-12 items-center justify-center rounded-xl">
           <Building2 className="size-6" aria-hidden />
         </div>
-        <CardTitle className="text-2xl">כניסה להועדשלי</CardTitle>
+        <CardTitle className="text-2xl">{isSignup ? "הרשמה להועדשלי" : "כניסה להועדשלי"}</CardTitle>
         <CardDescription>
-          {step === "email"
-            ? "נשלח אליך מייל כניסה. אין צורך בסיסמה."
-            : `שלחנו מייל ל-${email}. לחצו על הקישור שבו, או הדביקו כאן את הקוד אם יש.`}
+          {isSignup ? "פותחים חשבון עם אימייל וסיסמה." : "נכנסים עם אימייל וסיסמה."}
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="bg-muted mb-4 grid grid-cols-2 gap-1 rounded-lg p-1" role="tablist">
+          {(["signin", "signup"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => {
+                setMode(m);
+                setError(null);
+                setInfo(null);
+              }}
+              className={`rounded-md py-2 text-sm font-medium transition ${
+                mode === m ? "bg-background shadow-sm" : "text-muted-foreground"
+              }`}
+            >
+              {m === "signin" ? "כניסה" : "הרשמה"}
+            </button>
+          ))}
+        </div>
+
         {error && (
           <Alert variant="destructive" className="mb-4">
             {error}
@@ -141,8 +157,9 @@ export function LoginForm() {
             {info}
           </Alert>
         )}
-        {step === "email" ? (
-          <form onSubmit={sendCode} className="flex flex-col gap-4" noValidate>
+
+        <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+          {isSignup && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">שם מלא (לא חובה)</Label>
               <Input
@@ -153,101 +170,72 @@ export function LoginForm() {
                 onChange={(e) => setFullName(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">אימייל</Label>
+          )}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="email">אימייל</Label>
+            <Input
+              id="email"
+              type="email"
+              dir="ltr"
+              inputMode="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value.trim())}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="password">סיסמה</Label>
+            <div className="relative">
               <Input
-                id="email"
-                type="email"
+                id="password"
+                type={showPassword ? "text" : "password"}
                 dir="ltr"
-                inputMode="email"
-                autoComplete="email"
+                autoComplete={isSignup ? "new-password" : "current-password"}
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value.trim())}
+                maxLength={72}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pe-10"
               />
-            </div>
-            <label className="flex items-start gap-2 text-sm leading-relaxed">
-              <input
-                type="checkbox"
-                className="mt-1 size-4 shrink-0"
-                checked={accepted}
-                onChange={(e) => setAccepted(e.target.checked)}
-                required
-              />
-              <span>
-                קראתי ואני מסכים/ה ל
-                <Link href="/legal/terms" className="text-primary underline" target="_blank">
-                  תנאי השימוש
-                </Link>{" "}
-                ול
-                <Link href="/legal/privacy" className="text-primary underline" target="_blank">
-                  מדיניות הפרטיות
-                </Link>
-                , כולל עיבוד המידע לצורך ניהול ועד הבית.
-              </span>
-            </label>
-            <Button type="submit" size="lg" disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" /> : <Mail />}
-              שלחו לי מייל כניסה
-            </Button>
-          </form>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void verify(code);
-            }}
-            className="flex flex-col gap-4"
-            noValidate
-          >
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="code">קוד מהמייל (אם קיבלתם קוד)</Label>
-              <Input
-                ref={codeRef}
-                id="code"
-                dir="ltr"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder={"•".repeat(CODE_LENGTH)}
-                className="h-14 text-center font-mono text-2xl tracking-[0.5em]"
-                maxLength={10}
-                value={code}
-                disabled={busy}
-                onChange={(e) => onCodeChange(e.target.value)}
-              />
-              <p className="text-muted-foreground text-xs">הכניסה מתבצעת אוטומטית כשהקוד מלא.</p>
-            </div>
-            <Button type="submit" size="lg" disabled={busy || code.length < CODE_LENGTH}>
-              {busy && <Loader2 className="animate-spin" />}
-              כניסה
-            </Button>
-            <div className="flex flex-wrap justify-between gap-2">
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                onClick={() => {
-                  setStep("email");
-                  setCode("");
-                  setError(null);
-                  setInfo(null);
-                }}
+                onClick={() => setShowPassword((s) => !s)}
+                className="text-muted-foreground absolute inset-y-0 end-0 flex items-center px-3"
+                aria-label={showPassword ? "הסתרת הסיסמה" : "הצגת הסיסמה"}
               >
-                שינוי אימייל
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy || cooldown > 0}
-                onClick={async () => {
-                  setError(null);
-                  if (await requestCode()) setInfo("נשלח מייל חדש.");
-                }}
-              >
-                {cooldown > 0 ? `שליחה חוזרת בעוד ${cooldown} שניות` : "שליחה חוזרת"}
-              </Button>
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
             </div>
-          </form>
-        )}
+            {isSignup && (
+              <p className="text-muted-foreground text-xs">לפחות 8 תווים, עם אות אחת וספרה אחת.</p>
+            )}
+          </div>
+          <label className="flex items-start gap-2 text-sm leading-relaxed">
+            <input
+              type="checkbox"
+              className="mt-1 size-4 shrink-0"
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+              required
+            />
+            <span>
+              קראתי ואני מסכים/ה ל
+              <Link href="/legal/terms" className="text-primary underline" target="_blank">
+                תנאי השימוש
+              </Link>{" "}
+              ול
+              <Link href="/legal/privacy" className="text-primary underline" target="_blank">
+                מדיניות הפרטיות
+              </Link>
+              , כולל עיבוד המידע לצורך ניהול ועד הבית.
+            </span>
+          </label>
+          <Button type="submit" size="lg" disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" /> : isSignup ? <UserPlus /> : <LogIn />}
+            {isSignup ? "יצירת חשבון" : "כניסה"}
+          </Button>
+        </form>
       </CardContent>
     </Card>
   );
