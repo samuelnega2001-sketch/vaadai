@@ -20,7 +20,7 @@ export default async function OnboardingPage({
   const isStaff = s.current && (s.current.role === "admin" || s.current.role === "treasurer");
 
   return (
-    <main className="bg-muted/30 min-h-dvh px-4 py-10">
+    <main className="min-h-dvh px-4 py-10">
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <header className="text-center">
           <h1 className="text-3xl font-bold">

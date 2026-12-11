@@ -7,6 +7,7 @@ import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconChip } from "@/components/ui/icon-chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/action";
@@ -27,8 +28,8 @@ export function CreateBuildingForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Building2 className="size-5" aria-hidden /> הקמת בניין חדש
+        <CardTitle className="flex items-center gap-3">
+          <IconChip icon={Building2} tone="violet" /> הקמת בניין חדש
         </CardTitle>
         <CardDescription>את/ה תוגדר/י כיו״ר הוועד.</CardDescription>
       </CardHeader>
@@ -74,8 +75,8 @@ export function JoinForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <KeyRound className="size-5" aria-hidden /> הצטרפות לבניין
+        <CardTitle className="flex items-center gap-3">
+          <IconChip icon={KeyRound} tone="teal" /> הצטרפות לבניין
         </CardTitle>
         <CardDescription>קוד ההזמנה מופיע אצל הוועד ליד מספר הדירה שלך.</CardDescription>
       </CardHeader>

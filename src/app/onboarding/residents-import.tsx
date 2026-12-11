@@ -1,12 +1,13 @@
 "use client";
 
-import { Loader2, Plus, Save, Sparkles, Trash2 } from "lucide-react";
+import { Loader2, Plus, Save, Sparkles, Trash2, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { IconChip } from "@/components/ui/icon-chip";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { displayPhone } from "@/lib/phone";
@@ -83,7 +84,9 @@ export function ResidentsImport() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>רשימת דיירים</CardTitle>
+        <CardTitle className="flex items-center gap-3">
+          <IconChip icon={Users} tone="pink" /> רשימת דיירים
+        </CardTitle>
         <CardDescription>
           הדביקו מוואטסאפ, אקסל או כל טקסט חופשי. הטלפונים משמשים לתזכורות רק אחרי שהדייר עצמו מאשר.
         </CardDescription>

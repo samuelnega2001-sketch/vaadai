@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "בחירת סיסמה | הועדשל
 
 export default function ResetPasswordPage() {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-muted/40 px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <ResetPasswordForm />
     </main>
   );
