@@ -12,8 +12,8 @@ function Alert({
       role={variant === "destructive" ? "alert" : "status"}
       className={cn(
         "rounded-2xl border px-4 py-3 text-sm",
-        variant === "destructive" && "border-red-200 bg-red-50 text-red-800",
-        variant === "success" && "border-emerald-200 bg-emerald-50 text-emerald-800",
+        variant === "destructive" && "border-red-400/30 bg-red-500/10 text-red-200",
+        variant === "success" && "border-emerald-400/30 bg-emerald-500/10 text-emerald-200",
         className,
       )}
       {...props}

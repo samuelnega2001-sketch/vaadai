@@ -70,7 +70,7 @@ export default async function PaymentsPage() {
               aria-valuemin={0}
               aria-valuemax={100}
             >
-              <div className="bg-brand h-full rounded-full" style={{ width: `${rate}%` }} />
+              <div className="bg-primary h-full rounded-full shadow-[0_0_12px] shadow-sky-400/60" style={{ width: `${rate}%` }} />
             </div>
           </CardHeader>
         </Card>

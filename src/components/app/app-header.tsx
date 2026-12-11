@@ -26,7 +26,7 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
 
   return (
     <>
-      <header className="bg-background/75 sticky top-0 z-20 border-b border-white/70 backdrop-blur-lg">
+      <header className="bg-background/60 sticky top-0 z-20 border-b border-white/10 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
           <Link href="/dashboard" className="flex items-center gap-2 text-lg font-extrabold">
             <span className="bg-brand shadow-glow flex size-9 items-center justify-center rounded-xl">
@@ -90,7 +90,7 @@ export function AppHeader({ memberships, currentBuildingId, name }: Props) {
       </header>
       {/* Mobile bottom navigation */}
       <nav
-        className="fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 gap-1 rounded-3xl border border-white/80 bg-card/90 p-1.5 shadow-soft backdrop-blur-lg md:hidden"
+        className="fixed inset-x-3 bottom-3 z-20 grid grid-cols-3 gap-1 glass rounded-3xl border p-1.5 shadow-soft md:hidden"
         style={{ marginBottom: "env(safe-area-inset-bottom)" }}
         aria-label="ניווט ראשי"
       >

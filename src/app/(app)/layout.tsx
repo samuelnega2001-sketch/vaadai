@@ -6,7 +6,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-dvh">
       {s.demo && (
-        <div className="bg-amber-100/90 px-4 py-2 text-center text-sm text-amber-900">
+        <div className="border-b border-amber-300/20 bg-amber-400/10 px-4 py-2 text-center text-sm text-amber-100">
           מצב תצוגה: אלה נתוני דוגמה, ושום דבר לא נשמר.{" "}
           <a href="/onboarding?step=residents" className="underline">
             מסך הוספת דיירים

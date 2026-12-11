@@ -1,4 +1,4 @@
-import { Building2, FileText, MessageCircle, Receipt, TrendingDown, TrendingUp, Users, Wallet } from "lucide-react";
+import { Building2, FileText, MessageCircle, Receipt, TrendingDown, TrendingUp, Sparkle, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -58,9 +58,8 @@ export default async function DashboardPage() {
   return (
     <>
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="bg-brand shadow-glow relative overflow-hidden rounded-3xl p-5 sm:col-span-2 sm:p-6">
-          <div aria-hidden className="absolute -top-16 -start-16 size-48 rounded-full bg-white/10" />
-          <div aria-hidden className="absolute -bottom-20 end-10 size-40 rounded-full bg-white/10" />
+        <div className="bg-brand shadow-glow relative overflow-hidden rounded-3xl border border-sky-300/30 p-5 sm:col-span-2 sm:p-6">
+          <Sparkle aria-hidden className="absolute top-3 end-4 size-6 fill-white text-white drop-shadow-[0_0_8px_white]" />
           <div className="relative flex flex-col gap-4">
             <div className="flex items-center gap-2 text-sm font-medium">
               <Wallet className="size-4" aria-hidden /> יתרת קופת הבניין
